@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Loader</title>
+</head>
+<body>
+  <div id="status">Loading…</div>
+
+  <script>
+    const URL = "https://example.com/"; // change this, for it to fetch, and load a different websites source code.
+    const RETRY_DELAY = 3;
+    let countdownInterval;
+
+    function loadPage() {
+      document.getElementById("status").innerText = "Loading…";
+
+      fetch(URL)
+        .then(res => {
+          if (!res.ok) throw new Error("Fetch failed");
+          return res.text();
+        })
+        .then(html => {
+          clearInterval(countdownInterval);
+          document.open();
+          document.write(html);
+          document.close();
+        })
+        .catch(() => startCountdown());
+    }
+
+    function startCountdown() {
+      let timeLeft = RETRY_DELAY;
+      const status = document.getElementById("status");
+
+      status.innerText = `Load failed. Retrying in ${timeLeft}…`;
+
+      clearInterval(countdownInterval);
+      countdownInterval = setInterval(() => {
+        timeLeft--;
+        if (timeLeft <= 0) {
+          clearInterval(countdownInterval);
+          loadPage();
+        } else {
+          status.innerText = `Load failed. Retrying in ${timeLeft}…`;
+        }
+      }, 1000);
+    }
+
+    loadPage();
+  </script>
+</body>
+</html>
